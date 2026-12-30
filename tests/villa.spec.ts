@@ -13,7 +13,7 @@ test.describe("Villa Weinberg — Full Regression Suite", () => {
       errors.push(`pageerror: ${err.message}`);
     });
 
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("./", { waitUntil: "networkidle" });
 
     // 1. Exterior 3D loads & demo banner visible
     await expect(page.locator(".demo-ribbon")).toContainText("DEMO");
