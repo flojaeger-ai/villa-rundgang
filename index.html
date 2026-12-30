@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Villa Weinberg · Deidesheim — Interaktive 3D- &amp; 360°-Immobilientour (Demo)</title>
+    <meta name="description" content="Villa Weinberg in Deidesheim an der Deutschen Weinstraße: Drei exklusive Eigentumswohnungen mit interaktiver 3D-Außenansicht und fotorealistischer 360°-Tour. Demo-Projekt." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- Demo Notice Strip -->
+    <div class="demo-ribbon" role="note">
+      <span><strong>DEMO</strong> · Objekt, Anbieter, Grundrisse und Preise sind frei erfunden — keine reale Immobilie.</span>
+      <span class="demo-version">v1.0.0</span>
+    </div>
+
+    <!-- Sticky Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#tour-section" class="brand" aria-label="Villa Weinberg Startseite">
+          <span class="brand-mark">VW</span>
+          <span class="brand-text">
+            <strong>VILLA WEINBERG</strong>
+            <small>Deidesheim · Pfalz</small>
+          </span>
+        </a>
+        <nav class="main-nav" aria-label="Hauptnavigation">
+          <a href="#tour-section">3D-Tour</a>
+          <a href="#wohnungen">Wohnungen</a>
+          <a href="#grundrisse">Grundrisse</a>
+          <a href="#galerie">Galerie</a>
+          <a href="#lage">Lage</a>
+          <a href="#besichtigung" class="nav-cta">Besichtigung</a>
+        </nav>
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menü öffnen" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+      <div class="mobile-nav" id="mobile-nav" hidden>
+        <a href="#tour-section">3D-Tour</a>
+        <a href="#wohnungen">Wohnungen</a>
+        <a href="#grundrisse">Grundrisse</a>
+        <a href="#galerie">Galerie</a>
+        <a href="#lage">Lage</a>
+        <a href="#besichtigung">Besichtigung anfragen</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero + Interactive 3D / 360° Virtual Tour Stage -->
+      <section id="tour-section" class="tour-hero">
+        <div class="container hero-intro">
+          <div class="hero-copy">
+            <p class="eyebrow">Neubau-Stadtvilla · Deidesheim an der Weinstraße</p>
+            <h1>Wohnen über den <em>Weinbergen</em> — frei begehbar in 3D &amp; 360°.</h1>
+            <p class="hero-sub">
+              Drei lichtdurchflutete Eigentumswohnungen mit 134 bis 166 m² Wohnfläche.
+              Drehen Sie die Villa mit der Maus, fahren Sie über eine Etage und klicken Sie sich direkt in den fotorealistischen 360°-Rundgang.
+            </p>
+          </div>
+          <div class="hero-quick-stats">
+            <div class="stat-pill"><span>3</span><small>Einheiten</small></div>
+            <div class="stat-pill"><span>134–166 m²</span><small>Wohnfläche</small></div>
+            <div class="stat-pill"><span>ab 845 T€</span><small>Kaufpreis (Demo)</small></div>
+          </div>
+        </div>
+
+        <div class="container stage-wrapper">
+          <div class="tour-stage" id="tour-stage" data-mode="exterior">
+            <!-- WebGL Viewport (Exterior + Panorama canvases mounted here) -->
+            <div class="tour-viewport" id="tour-viewport"></div>
+
+            <!-- 3D Projected Panorama Hotspots -->
+            <div class="pano-hotspot-layer" id="pano-hotspot-layer" style="display:none"></div>
+
+            <!-- Loading indicator for panorama transitions -->
+            <div class="tour-loader" id="tour-loader" hidden>
+              <div class="spinner"></div>
+              <span>360°-Ansicht wird geladen…</span>
+            </div>
+
+            <!-- Exterior Hover Floating Tooltip -->
+            <div class="exterior-tooltip" id="exterior-tooltip" hidden></div>
+
+            <!-- Exterior Mode HUD -->
+            <div class="hud-exterior" id="hud-exterior">
+              <div class="hud-top-bar">
+                <div class="hud-badge">
+                  <span class="pulse-dot"></span>
+                  Live-3D-Außenansicht · Ziehen zum Drehen · Scrollen zum Zoomen
+                </div>
+                <button type="button" class="hud-icon-btn" id="btn-reset-camera" title="Ansicht zurücksetzen">
+                  Ansicht zurücksetzen
+                </button>
+              </div>
+              <div class="hud-unit-pills" role="group" aria-label="Wohnung direkt betreten">
+                <span class="hud-pills-label">Haus betreten:</span>
+                <button type="button" class="unit-pill" data-enter-unit="common" data-testid="enter-common">
+                  <strong>Hauseingang</strong> · Foyer &amp; Treppenhaus
+                </button>
+                <button type="button" class="unit-pill" data-enter-unit="we1" data-testid="enter-we1">
+                  <strong>WE 01</strong> · EG Garten · 895.000 €
+                </button>
+                <button type="button" class="unit-pill" data-enter-unit="we2" data-testid="enter-we2">
+                  <strong>WE 02</strong> · 1. OG Balkon · 845.000 €
+                </button>
+                <button type="button" class="unit-pill" data-enter-unit="we3" data-testid="enter-we3">
+                  <strong>WE 03</strong> · Penthouse · 1.290.000 €
+                </button>
+              </div>
+            </div>
+
+            <!-- Interior 360° Panorama Mode HUD -->
+            <div class="hud-interior" id="hud-interior" hidden>
+              <div class="hud-top-bar">
+                <div class="hud-interior-left">
+                  <button type="button" class="hud-back-btn" id="btn-back-exterior" data-testid="btn-back-exterior">
+                    ← Zurück zur 3D-Außenansicht
+                  </button>
+                  <div class="hud-room-title">
+                    <span class="hud-unit-code" id="hud-unit-code">WE 01 · Gartenresidenz</span>
+                    <strong id="hud-room-name">Wohnen &amp; Essen</strong>
+                  </div>
+                </div>
+                <div class="hud-interior-right">
+                  <div class="hud-unit-switcher" id="hud-unit-switcher" role="tablist" aria-label="Wohnung wechseln">
+                    <button type="button" class="switcher-btn" data-switch-unit="common">Treppenhaus</button>
+                    <button type="button" class="switcher-btn" data-switch-unit="we1">WE 01</button>
+                    <button type="button" class="switcher-btn" data-switch-unit="we2">WE 02</button>
+                    <button type="button" class="switcher-btn" data-switch-unit="we3">WE 03</button>
+                  </div>
+                  <div class="hud-zoom-group">
+                    <button type="button" class="hud-icon-btn" id="btn-zoom-in" aria-label="Hineinzoomen">+</button>
+                    <button type="button" class="hud-icon-btn" id="btn-zoom-out" aria-label="Herauszoomen">−</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hud-bottom-bar">
+                <div class="hud-room-info-box">
+                  <p id="hud-room-desc"></p>
+                  <div class="tour-room-list" id="tour-room-list" data-testid="tour-room-list"></div>
+                </div>
+                <div class="tour-minimap-card" id="tour-minimap-card">
+                  <div class="minimap-header">
+                    <span>Standort im Grundriss</span>
+                    <small>Raum anklicken</small>
+                  </div>
+                  <div id="tour-minimap" data-testid="tour-minimap"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="stage-caption">
+            Steuerung: <strong>Außenansicht</strong> per Maus/Touch frei drehen &amp; zoomen · <strong>Innenräume</strong> als pfadverfolgte 360°-Panoramen (Blender Cycles) mit Klick-Hotspots &amp; Grundriss-Navigation. Kein Video, kein Daumenkino.
+          </p>
+        </div>
+      </section>
+
+      <!-- Architectural Key Facts Band -->
+      <section class="facts-band">
+        <div class="container facts-grid">
+          <div class="fact-item">
+            <span class="fact-label">Energiestandard</span>
+            <strong>KfW 40 QNG</strong>
+            <p>Erdwärmepumpe, PV-Anlage &amp; Dreifachverglasung</p>
+          </div>
+          <div class="fact-item">
+            <span class="fact-label">Ausstattung</span>
+            <strong>Eiche &amp; Naturstein</strong>
+            <p>Geölte Landhausdielen, Fußbodenheizung &amp; Kühlfunktion</p>
+          </div>
+          <div class="fact-item">
+            <span class="fact-label">Komfort</span>
+            <strong>Aufzug &amp; Tiefgarage</strong>
+            <p>Schwellenloser Lift bis ins Penthouse, 11-kW-Wallbox je Platz</p>
+          </div>
+          <div class="fact-item">
+            <span class="fact-label">Fertigstellung</span>
+            <strong>Q4 2026 (Demo)</strong>
+            <p>Provisionsfrei direkt vom fiktiven Projektentwickler</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Units Comparison & Overview -->
+      <section id="wohnungen" class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Eigentumswohnungen im Überblick</p>
+            <h2>Drei Grundrisse, drei Perspektiven auf die Pfalz.</h2>
+            <p class="section-lead">
+              Jede Etage bildet eine abgeschlossene Wohneinheit mit eigenem Freibereich, unverbaubarem Südwest-Blick und individueller Innenarchitektur.
+            </p>
+          </div>
+          <div class="units-grid" id="units-grid"></div>
+        </div>
+      </section>
+
+      <!-- Interactive Architectural Floor Plans -->
+      <section id="grundrisse" class="section section-tinted">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Interaktive Grundrisse</p>
+            <h2>Raum anklicken — direkt in der 360°-Tour stehen.</h2>
+            <p class="section-lead">
+              Wählen Sie eine Etage und klicken Sie auf einen beliebigen Raum im Grundriss, um sofort den fotorealistischen 360°-Standpunkt zu öffnen.
+            </p>
+          </div>
+          <div class="floorplan-panel">
+            <div class="floorplan-tabs" id="floorplan-tabs" role="tablist"></div>
+            <div class="floorplan-body">
+              <div class="floorplan-canvas-wrap" id="floorplan-svg-wrap" data-testid="main-floorplan"></div>
+              <div class="floorplan-sidebar" id="floorplan-sidebar"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Blender Cycles Architectural Gallery -->
+      <section id="galerie" class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Architektur-Visualisierungen</p>
+            <h2>Einblicke in Materialien, Licht und Raumgefühl.</h2>
+            <p class="section-lead">
+              Alle Innenraum-Impressionen wurden im selben 3D-Modell mit physikalischem Tageslicht (Blender Cycles) gerendert und entsprechen exakt der 360°-Tour.
+            </p>
+          </div>
+          <div class="gallery-grid" id="gallery-grid"></div>
+        </div>
+      </section>
+
+      <!-- Location Section -->
+      <section id="lage" class="section section-dark">
+        <div class="container location-grid">
+          <div class="location-copy">
+            <p class="eyebrow eyebrow-light">Mikrolage · Deutsche Weinstraße</p>
+            <h2>Am ruhigen Ortsrand von Deidesheim — zwischen Reben und Pfälzerwald.</h2>
+            <p>
+              Die fiktive Villa Weinberg liegt in sonniger Südwest-Hanglage oberhalb der historischen Altstadt von Deidesheim.
+              Spazierwege durch die Spitzenlagen beginnen direkt hinter dem Garten; ausgezeichnete Weingüter, Gastronomie und der Regionalbahnhof sind in wenigen Minuten erreichbar.
+            </p>
+            <ul class="distance-list">
+              <li><span>Weinberge &amp; Wanderwege</span><strong>2 Min. zu Fuß</strong></li>
+              <li><span>Historischer Ortskern Deidesheim</span><strong>5 Min. zu Fuß</strong></li>
+              <li><span>Neustadt an der Weinstraße</span><strong>10 Min. Auto</strong></li>
+              <li><span>Mannheim / Ludwigshafen (A650)</span><strong>25 Min. Auto</strong></li>
+              <li><span>Flughafen Frankfurt (FRA)</span><strong>65 Min. Auto</strong></li>
+            </ul>
+          </div>
+          <div class="location-card">
+            <div class="location-map-art" aria-hidden="true">
+              <div class="map-rings">
+                <div class="map-pin">
+                  <span>Villa Weinberg</span>
+                </div>
+              </div>
+              <div class="map-labels">
+                <span class="ml ml-1">Haardt · Pfälzerwald</span>
+                <span class="ml ml-2">Weinlagen · Südwest</span>
+                <span class="ml ml-3">Deidesheim Zentrum</span>
+                <span class="ml ml-4">Rheinebene · Mannheim</span>
+              </div>
+            </div>
+            <div class="location-meta">
+              <div><small>Grundstück (fiktiv)</small><strong>1.180 m² Südwest-Hang</strong></div>
+              <div><small>Sonnenstunden</small><strong>~1.850 Std. / Jahr</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact / Besichtigung Form -->
+      <section id="besichtigung" class="section">
+        <div class="container contact-grid">
+          <div class="contact-info">
+            <p class="eyebrow">Private Besichtigung &amp; Exposé</p>
+            <h2>Sprechen wir über Ihre Wunschwohnung.</h2>
+            <p>
+              Fordern Sie das vollständige Exposé an oder vereinbaren Sie eine persönliche Beratung.
+              Hinweis: Dies ist ein <strong>reines Demo-Formular</strong> — Ihre Eingaben werden weder gespeichert noch versendet.
+            </p>
+            <div class="broker-card">
+              <span class="broker-tag">Fiktiver Vertriebspartner (Demo)</span>
+              <strong>Pfalzwerk Immobilien GmbH (Demo)</strong>
+              <p>Weinstraße 48 (fiktiv) · 67146 Deidesheim</p>
+              <p>Tel. +49 (0) 6326 0000-00 · demo@pfalzwerk-immobilien.example</p>
+            </div>
+          </div>
+
+          <div class="contact-form-card">
+            <form id="contact-form" novalidate>
+              <div class="form-row">
+                <label for="f-unit">Interesse an Einheit</label>
+                <select id="f-unit" name="unit">
+                  <option value="WE 01 — Gartenresidenz (895.000 €)">WE 01 — Gartenresidenz (EG, 148 m², 895.000 €)</option>
+                  <option value="WE 02 — Bel Étage (845.000 €)">WE 02 — Bel Étage (1. OG, 134 m², 845.000 €)</option>
+                  <option value="WE 03 — Penthouse Weinberg-Suite (1.290.000 €)">WE 03 — Penthouse Weinberg-Suite (166 m², 1.290.000 €)</option>
+                  <option value="Gesamtobjekt / Allgemeine Beratung">Allgemeine Beratung zur Villa Weinberg</option>
+                </select>
+              </div>
+              <div class="form-row-2">
+                <div class="form-row">
+                  <label for="f-name">Ihr Name *</label>
+                  <input id="f-name" name="name" type="text" required placeholder="z. B. Max Mustermann" />
+                </div>
+                <div class="form-row">
+                  <label for="f-email">E-Mail-Adresse *</label>
+                  <input id="f-email" name="email" type="email" required placeholder="name@beispiel.de" />
+                </div>
+              </div>
+              <div class="form-row">
+                <label for="f-phone">Telefonnummer (optional)</label>
+                <input id="f-phone" name="phone" type="tel" placeholder="+49 …" />
+              </div>
+              <div class="form-row">
+                <label for="f-msg">Nachricht / Wunschtermin</label>
+                <textarea id="f-msg" name="message" rows="3" placeholder="Wann passt Ihnen eine Besichtigung oder ein kurzes Telefonat?"></textarea>
+              </div>
+              <p class="form-error" id="form-error" hidden></p>
+              <button type="submit" class="btn-primary btn-full" id="btn-submit-form" data-testid="btn-submit-form">
+                Unverbindliche Demo-Anfrage absenden
+              </button>
+              <p class="form-footnote">Demo-Hinweis: Keine Datenübertragung, keine Speicherung.</p>
+            </form>
+
+            <div class="form-success" id="form-success" data-testid="form-success" hidden>
+              <div class="success-icon">✓</div>
+              <h3>Vielen Dank für Ihre Demo-Anfrage!</h3>
+              <p id="form-success-detail"></p>
+              <p class="form-footnote">
+                Hinweis: Da es sich um eine interaktive Immobilien-Demo handelt, wurden keine Daten gespeichert oder versendet.
+              </p>
+              <button type="button" class="btn-secondary" id="btn-reset-form">Weitere Anfrage testen</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Gallery Lightbox -->
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Bildansicht">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Schließen">×</button>
+      <div class="lightbox-content">
+        <img id="lightbox-img" src="" alt="" />
+        <div class="lightbox-bar">
+          <div>
+            <strong id="lightbox-title"></strong>
+            <p id="lightbox-sub"></p>
+          </div>
+          <button type="button" class="btn-primary" id="lightbox-open-tour">In 360°-Tour öffnen →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer & Demo Impressum -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>VILLA WEINBERG · Deidesheim (Demo)</strong>
+          <p>
+            Demo-Impressum: Pfalzwerk Immobilien GmbH (frei erfunden), Weinstraße 48, 67146 Deidesheim.
+            Alle Angaben zu Objekt, Flächen, Grundrissen, Preisen und Ansprechpartnern sind fiktiv und dienen ausschließlich der Demonstration einer interaktiven 3D-/360°-Immobilienwebsite.
+          </p>
+        </div>
+        <div class="footer-meta">
+          <span>Release <strong>v1.0.0</strong></span>
+          <span>3D-Außenansicht: Three.js</span>
+          <span>360°-Innenräume: Blender Cycles · CC0 Assets: Poly Haven</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

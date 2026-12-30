@@ -1,0 +1,10 @@
+node_modules/
+dist/
+tools/
+blender/models/
+blender/hdri/
+blender/textures/
+blender/*.log
+blender/ph_models.json
+test-results/
+playwright-report/
