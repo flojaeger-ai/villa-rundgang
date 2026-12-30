@@ -19,10 +19,14 @@ test.describe("Villa Weinberg — Full Regression Suite", () => {
     await expect(page.locator(".demo-ribbon")).toContainText("DEMO");
     const extCanvas = page.getByTestId("exterior-canvas");
     await expect(extCanvas).toBeVisible();
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(1800);
 
     if (testInfo.project.name === "desktop") {
       await page.screenshot({ path: path.join(SHOTS_DIR, "exterior-desktop.png"), fullPage: false });
+      await page.locator(".facts-band").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(200);
+      await page.locator(".facts-band").screenshot({ path: path.join(SHOTS_DIR, "facts-band-desktop.png") });
+      await page.evaluate(() => window.scrollTo(0, 0));
     } else {
       await page.screenshot({ path: path.join(SHOTS_DIR, "mobile-view.png"), fullPage: false });
     }

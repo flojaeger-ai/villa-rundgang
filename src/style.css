@@ -490,24 +490,56 @@ h2 { font-size: clamp(1.85rem, 3.2vw, 2.65rem); }
 }
 .pano-hotspot:hover .pano-hotspot-ring { transform: scale(1.16); background: rgba(168, 136, 92, 0.65); }
 
-/* Facts Band */
+/* Facts Band — Architectural Key-Facts Grid */
 .facts-band {
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  padding: 2.2rem 0;
+  background: linear-gradient(180deg, #FBF9F6 0%, #F4EFE8 100%);
+  padding: 2.75rem 0;
 }
-.facts-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+.facts-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.fact-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 14px;
+  padding: 1.35rem 1.4rem;
+  box-shadow: 0 8px 24px rgba(24, 24, 27, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.fact-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(24, 24, 27, 0.07);
+}
 .fact-item .fact-label {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.15em;
   color: var(--accent-dark);
   font-weight: 700;
 }
-.fact-item strong { display: block; font-family: var(--font-serif); font-size: 1.55rem; margin: 0.2rem 0; }
-.fact-item p { margin: 0; font-size: 0.84rem; color: var(--ink-muted); }
+.fact-item strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0.15rem 0 0.1rem;
+}
+.fact-item p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
 
 /* Sections */
 .section { padding: 4.5rem 0; }
