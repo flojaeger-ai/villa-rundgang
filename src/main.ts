@@ -10,11 +10,13 @@ import {
 } from "./data/property";
 import { ExteriorScene } from "./tour/ExteriorScene";
 import { PanoramaViewer } from "./tour/PanoramaViewer";
+import { InteriorWalkScene } from "./tour/InteriorWalkScene";
 import { renderFloorPlanSvg } from "./components/FloorPlanSvg";
 
 class VillaWeinbergApp {
   private stageEl = document.getElementById("tour-stage")!;
   private viewportEl = document.getElementById("tour-viewport")!;
+  private walkPortalLayerEl = document.getElementById("walk-portal-layer")!;
   private hotspotLayerEl = document.getElementById("pano-hotspot-layer")!;
   private loaderEl = document.getElementById("tour-loader")!;
   private tooltipEl = document.getElementById("exterior-tooltip")!;
@@ -25,11 +27,16 @@ class VillaWeinbergApp {
   private hudRoomDescEl = document.getElementById("hud-room-desc")!;
   private roomListEl = document.getElementById("tour-room-list")!;
   private minimapEl = document.getElementById("tour-minimap")!;
+  private walkHintEl = document.getElementById("walk-controls-hint")!;
+  private joystickEl = document.getElementById("walk-joystick")!;
+  private joystickKnobEl = document.getElementById("walk-joystick-knob")!;
 
   private exterior: ExteriorScene;
+  private walkScene: InteriorWalkScene;
   private panorama: PanoramaViewer;
 
   private mode: "exterior" | "interior" = "exterior";
+  private interiorView: "walk" | "pano" = "walk";
   private activeUnitId: TourAreaId = "we1";
   private activeRoomId: string = "we1_living";
   private selectedFloorplanTab: UnitId = "we1";
@@ -39,6 +46,17 @@ class VillaWeinbergApp {
     this.exterior = new ExteriorScene(this.viewportEl, {
       onHoverUnit: (unitId, sx, sy) => this.handleExteriorHover(unitId, sx, sy),
       onSelectUnit: (unitId) => this.enterUnit(unitId)
+    });
+
+    this.walkScene = new InteriorWalkScene(this.viewportEl, this.walkPortalLayerEl, {
+      onRoomZoneChange: (roomId) => this.updateRoomHudOnly(roomId),
+      onSelectPortal: (areaId, roomId) => this.enterUnit(areaId, roomId, false),
+      onLoadStart: () => {
+        this.loaderEl.hidden = false;
+      },
+      onLoadComplete: () => {
+        this.loaderEl.hidden = true;
+      }
     });
 
     this.panorama = new PanoramaViewer(this.viewportEl, this.hotspotLayerEl, {
@@ -51,16 +69,25 @@ class VillaWeinbergApp {
       }
     });
 
-    // Expose deterministic test hook for Playwright hover/projection verification
+    // Expose deterministic test hooks for Playwright verification
     (window as unknown as Record<string, unknown>).__villaApp = {
       getUnitScreenCenter: (uid: UnitId) => this.exterior.getUnitScreenCenter(uid),
-      getState: () => ({ mode: this.mode, unitId: this.activeUnitId, roomId: this.activeRoomId })
+      getPlayerPose: () => this.walkScene.getPlayerPose(),
+      stepMove: (fwd: number, strafe = 0) => this.walkScene.stepMove(fwd, strafe),
+      setInteriorView: (v: "walk" | "pano") => this.setInteriorView(v),
+      getState: () => ({
+        mode: this.mode,
+        interiorView: this.interiorView,
+        unitId: this.activeUnitId,
+        roomId: this.activeRoomId
+      })
     };
 
     this.renderUnitsSection();
     this.renderFloorplanSection();
     this.renderGallerySection();
     this.bindUIEvents();
+    this.bindJoystick();
   }
 
   private handleExteriorHover(unitId: UnitId | null, sx: number, sy: number) {
@@ -68,22 +95,17 @@ class VillaWeinbergApp {
       this.tooltipEl.hidden = true;
       return;
     }
-    const u = getUnitById(unitId);
+    const unit = getUnitById(unitId);
+    const rect = this.stageEl.getBoundingClientRect();
+    const x = Math.min(Math.max(sx - rect.left + 16, 14), rect.width - 250);
+    const y = Math.min(Math.max(sy - rect.top - 18, 14), rect.height - 110);
     this.tooltipEl.innerHTML = `
-      <div class="tt-code">${u.code} · ${u.status}</div>
-      <div class="tt-name">${u.name}</div>
-      <div class="tt-facts">
-        <span>${u.livingArea}</span>
-        <span>${u.roomsCount}</span>
-        <strong>${u.price}</strong>
-      </div>
-      <div class="tt-cta">Klicken für 360°-Rundgang →</div>
+      <span class="tt-code">${unit.code} · ${unit.status}</span>
+      <strong>${unit.name}</strong>
+      <small>${unit.livingArea} · ${unit.roomsCount} · ${unit.price}</small>
+      <em>Klicken für freien 3D-Rundgang →</em>
     `;
-    const maxX = Math.max(40, this.stageEl.clientWidth - 260);
-    const clampedX = Math.min(Math.max(sx, 20), maxX);
-    const clampedY = Math.min(Math.max(sy, 70), this.stageEl.clientHeight - 70);
-    this.tooltipEl.style.left = `${clampedX}px`;
-    this.tooltipEl.style.top = `${clampedY}px`;
+    this.tooltipEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     this.tooltipEl.hidden = false;
   }
 
@@ -91,24 +113,51 @@ class VillaWeinbergApp {
     const unit = getTourAreaById(unitId);
     const roomId = specificRoomId || unit.defaultRoomId;
 
-    this.mode = "interior";
-    this.activeUnitId = unitId;
-    this.stageEl.dataset.mode = "interior";
-    this.tooltipEl.hidden = true;
-    this.hudExteriorEl.hidden = true;
-    this.hudInteriorEl.hidden = false;
+    const finishEnter = () => {
+      const wasExterior = this.mode === "exterior";
+      this.mode = "interior";
+      this.stageEl.dataset.mode = "interior";
+      this.tooltipEl.hidden = true;
+      this.hudExteriorEl.hidden = true;
+      this.hudInteriorEl.hidden = false;
 
-    this.exterior.setActive(false);
-    this.panorama.setActive(true);
+      this.exterior.setActive(false);
+      this.syncInteriorViewVisibility();
+      this.goToRoom(roomId, wasExterior);
 
-    this.goToRoom(roomId);
+      if (scrollToStage) {
+        this.stageEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    };
 
-    if (scrollToStage) {
-      this.stageEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (this.mode === "exterior" && !scrollToStage) {
+      this.tooltipEl.hidden = true;
+      this.exterior.flyIntoUnit(unitId, finishEnter);
+    } else {
+      finishEnter();
     }
   }
 
-  public goToRoom(roomId: string) {
+  public setInteriorView(view: "walk" | "pano") {
+    this.interiorView = view;
+    document.querySelectorAll<HTMLButtonElement>("[data-interior-view]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.interiorView === view);
+    });
+    if (this.mode === "interior") {
+      this.syncInteriorViewVisibility();
+      this.goToRoom(this.activeRoomId, false);
+    }
+  }
+
+  private syncInteriorViewVisibility() {
+    const isWalk = this.interiorView === "walk";
+    this.walkScene.setActive(isWalk);
+    this.panorama.setActive(!isWalk);
+    this.walkHintEl.style.display = isWalk ? "flex" : "none";
+    this.joystickEl.classList.toggle("is-visible", isWalk);
+  }
+
+  private updateRoomHudOnly(roomId: string) {
     const room = getRoomById(roomId);
     if (!room) return;
 
@@ -120,12 +169,10 @@ class VillaWeinbergApp {
     this.hudRoomNameEl.textContent = `${room.name} (${room.area})`;
     this.hudRoomDescEl.textContent = room.description;
 
-    // Update unit switcher pills
     document.querySelectorAll<HTMLButtonElement>("[data-switch-unit]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.switchUnit === unit.id);
     });
 
-    // Render room list buttons
     this.roomListEl.innerHTML = unit.rooms
       .map(
         (r) => `
@@ -142,13 +189,28 @@ class VillaWeinbergApp {
       });
     });
 
-    // Render interactive mini floor plan
     this.minimapEl.innerHTML = renderFloorPlanSvg(unit, room.id, true);
     this.bindFloorPlanClicks(this.minimapEl, false);
+  }
 
-    // Load 360° panorama & preload sibling rooms
-    const preloadUrls = unit.rooms.filter((r) => r.id !== room.id).map((r) => r.panoramaUrl);
-    this.panorama.loadRoom(room, preloadUrls);
+  public goToRoom(roomId: string, withFlyIn = false) {
+    const room = getRoomById(roomId);
+    if (!room) return;
+
+    const prevArea = this.activeUnitId;
+    this.updateRoomHudOnly(roomId);
+    const unit = getTourAreaById(room.unitId);
+
+    if (this.interiorView === "walk") {
+      if (prevArea === room.unitId && !withFlyIn && this.walkScene.getPlayerPose().areaId === room.unitId) {
+        this.walkScene.glideToRoom(room.id);
+      } else {
+        void this.walkScene.showAreaRoom(room.unitId, room.id, withFlyIn);
+      }
+    } else {
+      const preloadUrls = unit.rooms.filter((r) => r.id !== room.id).map((r) => r.panoramaUrl);
+      this.panorama.loadRoom(room, preloadUrls);
+    }
   }
 
   public backToExterior() {
@@ -158,8 +220,10 @@ class VillaWeinbergApp {
     this.hudExteriorEl.hidden = false;
     this.loaderEl.hidden = true;
 
+    this.walkScene.setActive(false);
     this.panorama.setActive(false);
     this.exterior.setActive(true);
+    this.exterior.resetCamera();
   }
 
   private renderUnitsSection() {
@@ -186,7 +250,7 @@ class VillaWeinbergApp {
             </ul>
           </div>
           <button type="button" class="btn-primary btn-full" data-card-enter="${u.id}">
-            ${u.code} in 360° betreten →
+            ${u.code} frei in 3D begehen →
           </button>
         </article>
       `
@@ -233,7 +297,7 @@ class VillaWeinbergApp {
               <li>
                 <button type="button" class="fp-room-jump" data-jump-unit="${unit.id}" data-jump-room="${r.id}" data-testid="fp-jump-${r.id}">
                   <strong>${r.name} (${r.area})</strong>
-                  <span>360° öffnen →</span>
+                  <span>In 3D begehen →</span>
                 </button>
               </li>
             `
@@ -241,7 +305,7 @@ class VillaWeinbergApp {
           .join("")}
       </ul>
       <button type="button" class="btn-primary btn-full" id="fp-enter-unit-btn">
-        Gesamte ${unit.code} in 360° erkunden
+        Gesamte ${unit.code} frei in 3D erkunden
       </button>
     `;
 
@@ -287,7 +351,7 @@ class VillaWeinbergApp {
               <strong>${item.title}</strong>
               <small>${item.subtitle}</small>
             </div>
-            <span class="gallery-360-tag">360° Tour</span>
+            <span class="gallery-360-tag">3D-Rundgang</span>
           </div>
         </article>
       `
@@ -308,8 +372,49 @@ class VillaWeinbergApp {
     });
   }
 
+  private bindJoystick() {
+    let activeId: number | null = null;
+    const maxR = 26;
+
+    const updateStick = (clientX: number, clientY: number) => {
+      const rect = this.joystickEl.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      this.joystickKnobEl.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      this.walkScene.setJoystick(dx / maxR, -dy / maxR);
+    };
+
+    const resetStick = () => {
+      activeId = null;
+      this.joystickKnobEl.style.transform = "translate3d(0, 0, 0)";
+      this.walkScene.setJoystick(0, 0);
+    };
+
+    this.joystickEl.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      activeId = e.pointerId;
+      this.joystickEl.setPointerCapture(e.pointerId);
+      updateStick(e.clientX, e.clientY);
+    });
+    this.joystickEl.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== activeId) return;
+      e.stopPropagation();
+      updateStick(e.clientX, e.clientY);
+    });
+    this.joystickEl.addEventListener("pointerup", (e) => {
+      if (e.pointerId === activeId) resetStick();
+    });
+    this.joystickEl.addEventListener("pointercancel", resetStick);
+  }
+
   private bindUIEvents() {
-    // Exterior quick-enter pills + hover preview highlight on 3D building
     document.querySelectorAll<HTMLButtonElement>("[data-enter-unit]").forEach((btn) => {
       const uid = btn.dataset.enterUnit as TourAreaId;
       if (uid !== "common") btn.addEventListener("mouseenter", () => this.exterior.highlightUnit(uid));
@@ -331,8 +436,25 @@ class VillaWeinbergApp {
       });
     });
 
-    document.getElementById("btn-zoom-in")?.addEventListener("click", () => this.panorama.zoomBy(-9));
-    document.getElementById("btn-zoom-out")?.addEventListener("click", () => this.panorama.zoomBy(9));
+    document.querySelectorAll<HTMLButtonElement>("[data-interior-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const v = btn.dataset.interiorView as "walk" | "pano";
+        this.setInteriorView(v);
+      });
+    });
+
+    document.getElementById("btn-pointer-lock")?.addEventListener("click", () => {
+      this.walkScene.requestPointerLock();
+    });
+
+    document.getElementById("btn-zoom-in")?.addEventListener("click", () => {
+      if (this.interiorView === "walk") this.walkScene.adjustFov(-6);
+      else this.panorama.zoomBy(-9);
+    });
+    document.getElementById("btn-zoom-out")?.addEventListener("click", () => {
+      if (this.interiorView === "walk") this.walkScene.adjustFov(6);
+      else this.panorama.zoomBy(9);
+    });
 
     // Lightbox controls
     const closeLb = () => {

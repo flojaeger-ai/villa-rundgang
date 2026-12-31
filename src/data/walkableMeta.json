@@ -1,0 +1,556 @@
+{
+  "common": {
+    "glb": "./models/common.glb",
+    "lightmapDesktop": "./models/common_lm.jpg",
+    "lightmapMobile": "./models/common_lm_mob.jpg",
+    "walkZones": [
+      {
+        "minX": -3.9,
+        "maxX": 3.9,
+        "minZ": -4.2,
+        "maxZ": 2.9,
+        "floorY": 0
+      },
+      {
+        "minX": -3.9,
+        "maxX": -1.2,
+        "minZ": 1.8,
+        "maxZ": 3,
+        "floorY": 1.6
+      },
+      {
+        "minX": -1,
+        "maxX": 3.9,
+        "minZ": -4.2,
+        "maxZ": 2.9,
+        "floorY": 3.2
+      },
+      {
+        "minX": -3.9,
+        "maxX": -1,
+        "minZ": -4.2,
+        "maxZ": -2,
+        "floorY": 3.2
+      },
+      {
+        "minX": -3.9,
+        "maxX": -1.2,
+        "minZ": 1.8,
+        "maxZ": 3,
+        "floorY": 4.8
+      },
+      {
+        "minX": -1,
+        "maxX": 3.9,
+        "minZ": -4.2,
+        "maxZ": 2.9,
+        "floorY": 6.4
+      },
+      {
+        "minX": -3.9,
+        "maxX": -1,
+        "minZ": -4.2,
+        "maxZ": -2,
+        "floorY": 6.4
+      }
+    ],
+    "stairRamps": [
+      {
+        "minX": -3.9,
+        "maxX": -2.6,
+        "minZ": -2,
+        "maxZ": 1.8,
+        "zStart": -2,
+        "zEnd": 1.8,
+        "yStart": 0,
+        "yEnd": 1.6
+      },
+      {
+        "minX": -2.4,
+        "maxX": -1.15,
+        "minZ": -2,
+        "maxZ": 1.8,
+        "zStart": 1.8,
+        "zEnd": -2,
+        "yStart": 1.6,
+        "yEnd": 3.2
+      },
+      {
+        "minX": -3.9,
+        "maxX": -2.6,
+        "minZ": -2,
+        "maxZ": 1.8,
+        "zStart": -2,
+        "zEnd": 1.8,
+        "yStart": 3.2,
+        "yEnd": 4.8
+      },
+      {
+        "minX": -2.4,
+        "maxX": -1.15,
+        "minZ": -2,
+        "maxZ": 1.8,
+        "zStart": 1.8,
+        "zEnd": -2,
+        "yStart": 4.8,
+        "yEnd": 6.4
+      }
+    ],
+    "obstacles": [
+      {
+        "minX": -2.62,
+        "maxX": -2.42,
+        "minZ": -1.85,
+        "maxZ": 1.85,
+        "minY": 0,
+        "maxY": 6.5
+      }
+    ],
+    "rooms": {
+      "foyer_eg": {
+        "x": 2.3,
+        "y": 0,
+        "z": -2.4,
+        "yaw": 1.95,
+        "pitch": -0.05
+      },
+      "stairs_og1": {
+        "x": 2.2,
+        "y": 3.2,
+        "z": -2.2,
+        "yaw": 2.05,
+        "pitch": -0.06
+      },
+      "stairs_ph": {
+        "x": 2.2,
+        "y": 6.4,
+        "z": -2.2,
+        "yaw": 2.05,
+        "pitch": -0.06
+      }
+    },
+    "portals": [
+      {
+        "id": "p_enter_we1",
+        "label": "WE 01 betreten (EG)",
+        "targetArea": "we1",
+        "targetRoom": "we1_living",
+        "x": 3.85,
+        "y": 1.35,
+        "z": -0.4
+      },
+      {
+        "id": "p_enter_we2",
+        "label": "WE 02 betreten (1. OG)",
+        "targetArea": "we2",
+        "targetRoom": "we2_living",
+        "x": 3.85,
+        "y": 4.55,
+        "z": -0.4
+      },
+      {
+        "id": "p_enter_we3",
+        "label": "WE 03 betreten (Penthouse)",
+        "targetArea": "we3",
+        "targetRoom": "we3_living",
+        "x": 3.85,
+        "y": 7.75,
+        "z": -0.4
+      },
+      {
+        "id": "p_stairs_up_og1",
+        "label": "Treppe hoch · 1. OG",
+        "targetArea": "common",
+        "targetRoom": "stairs_og1",
+        "x": -3.2,
+        "y": 0.9,
+        "z": -1.2
+      },
+      {
+        "id": "p_stairs_up_ph",
+        "label": "Treppe hoch · Penthouse",
+        "targetArea": "common",
+        "targetRoom": "stairs_ph",
+        "x": -3.2,
+        "y": 4.1,
+        "z": -1.2
+      },
+      {
+        "id": "p_stairs_down_eg",
+        "label": "Treppe runter · Foyer EG",
+        "targetArea": "common",
+        "targetRoom": "foyer_eg",
+        "x": -1.8,
+        "y": 3.9,
+        "z": -1.5
+      }
+    ]
+  },
+  "we1": {
+    "glb": "./models/we1.glb",
+    "lightmapDesktop": "./models/we1_lm.jpg",
+    "lightmapMobile": "./models/we1_lm_mob.jpg",
+    "walkZones": [
+      {
+        "minX": -5.1,
+        "maxX": 5.1,
+        "minZ": -3.35,
+        "maxZ": 3.1,
+        "floorY": 0
+      },
+      {
+        "minX": -1.15,
+        "maxX": 1.15,
+        "minZ": -4,
+        "maxZ": -3.2,
+        "floorY": 0
+      },
+      {
+        "minX": -5.1,
+        "maxX": 5.1,
+        "minZ": -7.25,
+        "maxZ": -3.85,
+        "floorY": 0
+      },
+      {
+        "minX": -2.05,
+        "maxX": -0.85,
+        "minZ": 3,
+        "maxZ": 3.8,
+        "floorY": 0
+      },
+      {
+        "minX": -5.1,
+        "maxX": -1.3,
+        "minZ": 3.7,
+        "maxZ": 7.1,
+        "floorY": 0
+      }
+    ],
+    "stairRamps": [],
+    "obstacles": [
+      {
+        "minX": -4.55,
+        "maxX": -1.65,
+        "minZ": -1.35,
+        "maxZ": 1.05,
+        "minY": 0,
+        "maxY": 1.2
+      },
+      {
+        "minX": 2.45,
+        "maxX": 3.85,
+        "minZ": -1.75,
+        "maxZ": 1.35,
+        "minY": 0,
+        "maxY": 1.2
+      },
+      {
+        "minX": 4.55,
+        "maxX": 5.4,
+        "minZ": -2.7,
+        "maxZ": 2.7,
+        "minY": 0,
+        "maxY": 2.8
+      },
+      {
+        "minX": -4.15,
+        "maxX": -2.05,
+        "minZ": 5,
+        "maxZ": 7.25,
+        "minY": 0,
+        "maxY": 1.2
+      }
+    ],
+    "rooms": {
+      "we1_living": {
+        "x": 1.65,
+        "y": 0,
+        "z": 1.85,
+        "yaw": 0.92,
+        "pitch": -0.08
+      },
+      "we1_kitchen": {
+        "x": 0.9,
+        "y": 0,
+        "z": 0.6,
+        "yaw": -1.35,
+        "pitch": -0.08
+      },
+      "we1_bedroom": {
+        "x": -1.45,
+        "y": 0,
+        "z": 3.9,
+        "yaw": 0.55,
+        "pitch": -0.08
+      },
+      "we1_terrace": {
+        "x": 1.4,
+        "y": 0,
+        "z": -5.4,
+        "yaw": 0.95,
+        "pitch": -0.06
+      }
+    },
+    "portals": [
+      {
+        "id": "p_we1_to_foyer",
+        "label": "Zurück ins Foyer (EG)",
+        "targetArea": "common",
+        "targetRoom": "foyer_eg",
+        "x": 1.2,
+        "y": 1.35,
+        "z": 3.2
+      }
+    ]
+  },
+  "we2": {
+    "glb": "./models/we2.glb",
+    "lightmapDesktop": "./models/we2_lm.jpg",
+    "lightmapMobile": "./models/we2_lm_mob.jpg",
+    "walkZones": [
+      {
+        "minX": -4.9,
+        "maxX": 1.95,
+        "minZ": -3.25,
+        "maxZ": 2.95,
+        "floorY": 0
+      },
+      {
+        "minX": -1.05,
+        "maxX": 1.05,
+        "minZ": -3.85,
+        "maxZ": -3.1,
+        "floorY": 0
+      },
+      {
+        "minX": -4.9,
+        "maxX": 4.9,
+        "minZ": -6.05,
+        "maxZ": -3.75,
+        "floorY": 0
+      },
+      {
+        "minX": 1.8,
+        "maxX": 2.6,
+        "minZ": 1.15,
+        "maxZ": 2.25,
+        "floorY": 0
+      },
+      {
+        "minX": 2.5,
+        "maxX": 4.85,
+        "minZ": -3.15,
+        "maxZ": 2.95,
+        "floorY": 0
+      },
+      {
+        "minX": -2.05,
+        "maxX": -0.85,
+        "minZ": 2.9,
+        "maxZ": 3.6,
+        "floorY": 0
+      },
+      {
+        "minX": -4.9,
+        "maxX": -0.7,
+        "minZ": 3.5,
+        "maxZ": 6.9,
+        "floorY": 0
+      }
+    ],
+    "stairRamps": [],
+    "obstacles": [
+      {
+        "minX": -2.2,
+        "maxX": -0.8,
+        "minZ": -1.15,
+        "maxZ": 1.65,
+        "minY": 0,
+        "maxY": 1.2
+      },
+      {
+        "minX": 2.9,
+        "maxX": 4.8,
+        "minZ": -2.6,
+        "maxZ": -1.55,
+        "minY": 0,
+        "maxY": 1
+      },
+      {
+        "minX": -3.95,
+        "maxX": -1.85,
+        "minZ": 4.8,
+        "maxZ": 7.05,
+        "minY": 0,
+        "maxY": 1.2
+      }
+    ],
+    "rooms": {
+      "we2_living": {
+        "x": 1.2,
+        "y": 0,
+        "z": 1.6,
+        "yaw": 1.05,
+        "pitch": -0.08
+      },
+      "we2_bath": {
+        "x": 3.3,
+        "y": 0,
+        "z": 1.4,
+        "yaw": -0.25,
+        "pitch": -0.08
+      },
+      "we2_bedroom": {
+        "x": -1.5,
+        "y": 0,
+        "z": 4.1,
+        "yaw": 2.35,
+        "pitch": -0.03
+      },
+      "we2_balcony": {
+        "x": 0.6,
+        "y": 0,
+        "z": -5.1,
+        "yaw": 2.55,
+        "pitch": -0.02
+      }
+    },
+    "portals": [
+      {
+        "id": "p_we2_to_stairs",
+        "label": "Zurück ins Treppenhaus (1. OG)",
+        "targetArea": "common",
+        "targetRoom": "stairs_og1",
+        "x": 0.9,
+        "y": 1.35,
+        "z": 3
+      }
+    ]
+  },
+  "we3": {
+    "glb": "./models/we3.glb",
+    "lightmapDesktop": "./models/we3_lm.jpg",
+    "lightmapMobile": "./models/we3_lm_mob.jpg",
+    "walkZones": [
+      {
+        "minX": -4.5,
+        "maxX": 4.5,
+        "minZ": -2.95,
+        "maxZ": 2.9,
+        "floorY": 0
+      },
+      {
+        "minX": -1.15,
+        "maxX": 1.15,
+        "minZ": -3.6,
+        "maxZ": -2.8,
+        "floorY": 0
+      },
+      {
+        "minX": -7,
+        "maxX": 5.2,
+        "minZ": -7.2,
+        "maxZ": -3.45,
+        "floorY": 0
+      },
+      {
+        "minX": -7,
+        "maxX": -5.1,
+        "minZ": -3.6,
+        "maxZ": 2.8,
+        "floorY": 0
+      },
+      {
+        "minX": -1.85,
+        "maxX": -0.65,
+        "minZ": 2.8,
+        "maxZ": 3.6,
+        "floorY": 0
+      },
+      {
+        "minX": -4.5,
+        "maxX": -0.9,
+        "minZ": 3.5,
+        "maxZ": 6.5,
+        "floorY": 0
+      }
+    ],
+    "stairRamps": [],
+    "obstacles": [
+      {
+        "minX": -3.65,
+        "maxX": -0.75,
+        "minZ": -1.35,
+        "maxZ": 1.05,
+        "minY": 0,
+        "maxY": 1.2
+      },
+      {
+        "minX": 2.05,
+        "maxX": 3.45,
+        "minZ": -1.7,
+        "maxZ": 1.5,
+        "minY": 0,
+        "maxY": 1.2
+      },
+      {
+        "minX": 4,
+        "maxX": 4.8,
+        "minZ": -2.7,
+        "maxZ": 2.7,
+        "minY": 0,
+        "maxY": 3
+      },
+      {
+        "minX": -4.05,
+        "maxX": -2.05,
+        "minZ": 5.1,
+        "maxZ": 6.1,
+        "minY": 0,
+        "maxY": 1
+      }
+    ],
+    "rooms": {
+      "we3_living": {
+        "x": 1.4,
+        "y": 0,
+        "z": 1.6,
+        "yaw": 0.95,
+        "pitch": -0.07
+      },
+      "we3_kitchen": {
+        "x": 0.7,
+        "y": 0,
+        "z": 0.4,
+        "yaw": -1.4,
+        "pitch": -0.08
+      },
+      "we3_bath": {
+        "x": -1.4,
+        "y": 0,
+        "z": 4.2,
+        "yaw": 2.15,
+        "pitch": -0.04
+      },
+      "we3_rooftop": {
+        "x": 1.2,
+        "y": 0,
+        "z": -5.6,
+        "yaw": 2.55,
+        "pitch": -0.02
+      }
+    },
+    "portals": [
+      {
+        "id": "p_we3_to_stairs",
+        "label": "Zurück ins Treppenhaus (Penthouse)",
+        "targetArea": "common",
+        "targetRoom": "stairs_ph",
+        "x": 0.8,
+        "y": 1.35,
+        "z": 3
+      }
+    ]
+  }
+}

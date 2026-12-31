@@ -1,3 +1,4 @@
+html { scroll-padding-top: 88px; }
 :root {
   --bg: #FAF8F5;
   --bg-tinted: #F2EDE4;
@@ -203,6 +204,7 @@ h2 { font-size: clamp(1.85rem, 3.2vw, 2.65rem); }
 
 /* 3D / 360° Stage */
 .tour-stage {
+  scroll-margin-top: 88px;
   position: relative;
   width: 100%;
   height: clamp(460px, 68vh, 690px);
@@ -821,4 +823,104 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); bo
   .form-row-2 { grid-template-columns: 1fr; }
   .footer-meta { text-align: left; }
   .hud-badge { font-size: 0.72rem; }
+}
+
+
+/* Free-Walk 3D Interior Canvas, Mode Toggle & Touch Joystick (v2.0.0) */
+.walk-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.hud-mode-toggle {
+  pointer-events: auto;
+  display: inline-flex;
+  background: rgba(18, 18, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 2px;
+  backdrop-filter: blur(10px);
+}
+.mode-toggle-btn {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 0.34rem 0.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+}
+.mode-toggle-btn.is-active {
+  background: var(--accent);
+  color: #18181B;
+}
+.walk-controls-hint {
+  pointer-events: auto;
+  position: absolute;
+  bottom: 196px;
+  right: 18px;
+  left: auto;
+  transform: none;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: rgba(18, 18, 22, 0.58);
+  color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  border-radius: 999px;
+  padding: 0.28rem 0.8rem;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  z-index: 8;
+}
+.hud-interior, .hud-exterior { z-index: 8; }
+.walk-lock-btn { font-size: 0.7rem; padding: 0.22rem 0.6rem; }
+.walk-joystick {
+  display: none;
+  pointer-events: auto;
+  position: absolute;
+  left: 14px;
+  bottom: 126px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: rgba(18, 18, 22, 0.52);
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(8px);
+  touch-action: none;
+  z-index: 12;
+  align-items: center;
+  justify-content: center;
+}
+.walk-joystick-knob {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(212, 174, 114, 0.92);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  transition: transform 0.04s linear;
+}
+@media (max-width: 980px), (pointer: coarse) {
+  .walk-controls-hint { display: none !important; }
+  .walk-joystick.is-visible { display: flex; }
+}
+
+@media (max-width: 640px) {
+  .site-header { position: relative; }
+  .hud-zoom-group { display: none; }
+  .hud-room-info-box p { display: none; }
+  .hud-room-info-box { padding: 0.45rem 0.6rem; max-width: 100%; }
+  .tour-minimap-card { display: none; }
+  .hud-top-bar { flex-wrap: wrap; gap: 0.35rem; }
+  .hud-interior-right { flex-wrap: wrap; gap: 0.3rem; }
+  .hud-room-title { display: none; }
+  .walk-joystick { bottom: 72px; left: 12px; width: 76px; height: 76px; }
+}
+
+/* Mobile: keep the touch joystick clear of the room panel so room buttons stay tappable */
+@media (max-width: 640px) {
+  .hud-interior .walk-joystick,
+  .walk-joystick { left: auto; right: 12px; bottom: 150px; }
+  .hud-bottom-bar { pointer-events: none; }
+  .hud-room-info-box, .tour-minimap-card { pointer-events: auto; }
 }

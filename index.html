@@ -13,7 +13,7 @@
     <!-- Demo Notice Strip -->
     <div class="demo-ribbon" role="note">
       <span><strong>DEMO</strong> · Objekt, Anbieter, Grundrisse und Preise sind frei erfunden — keine reale Immobilie.</span>
-      <span class="demo-version">v1.1.0</span>
+      <span class="demo-version">v2.0.0</span>
     </div>
 
     <!-- Sticky Header -->
@@ -72,7 +72,8 @@
             <!-- WebGL Viewport (Exterior + Panorama canvases mounted here) -->
             <div class="tour-viewport" id="tour-viewport"></div>
 
-            <!-- 3D Projected Panorama Hotspots -->
+            <!-- 3D Projected Portals (Free-Walk) & Panorama Hotspots -->
+            <div class="pano-hotspot-layer" id="walk-portal-layer" style="display:none"></div>
             <div class="pano-hotspot-layer" id="pano-hotspot-layer" style="display:none"></div>
 
             <!-- Loading indicator for panorama transitions -->
@@ -131,6 +132,10 @@
                     <button type="button" class="switcher-btn" data-switch-unit="we2">WE 02</button>
                     <button type="button" class="switcher-btn" data-switch-unit="we3">WE 03</button>
                   </div>
+                  <div class="hud-mode-toggle" role="group" aria-label="Innenansicht-Modus">
+                    <button type="button" class="mode-toggle-btn is-active" data-interior-view="walk" data-testid="btn-mode-walk">3D-Rundgang</button>
+                    <button type="button" class="mode-toggle-btn" data-interior-view="pano" data-testid="btn-mode-pano">360°-Fotomodus</button>
+                  </div>
                   <div class="hud-zoom-group">
                     <button type="button" class="hud-icon-btn" id="btn-zoom-in" aria-label="Hineinzoomen">+</button>
                     <button type="button" class="hud-icon-btn" id="btn-zoom-out" aria-label="Herauszoomen">−</button>
@@ -138,6 +143,13 @@
                 </div>
               </div>
 
+              <div class="walk-controls-hint" id="walk-controls-hint">
+                <span>Freier 3D-Rundgang · <strong>WASD / Pfeile</strong> laufen · <strong>Boden klicken</strong> zum Gleiten · <strong>Ziehen</strong> zum Umsehen</span>
+                <button type="button" class="hud-icon-btn walk-lock-btn" id="btn-pointer-lock" title="Maus-Fokus (ESC zum Beenden)">Maus-Fokus</button>
+              </div>
+              <div class="walk-joystick" id="walk-joystick" data-testid="walk-joystick" aria-label="Steuerkreuz zum Laufen">
+                <div class="walk-joystick-knob" id="walk-joystick-knob"></div>
+              </div>
               <div class="hud-bottom-bar">
                 <div class="hud-room-info-box">
                   <p id="hud-room-desc"></p>
@@ -154,7 +166,7 @@
             </div>
           </div>
           <p class="stage-caption">
-            Steuerung: <strong>Außenansicht</strong> per Maus/Touch frei drehen &amp; zoomen · <strong>Innenräume</strong> als pfadverfolgte 360°-Panoramen (Blender Cycles) mit Klick-Hotspots &amp; Grundriss-Navigation. Kein Video, kein Daumenkino.
+            Steuerung: <strong>Außenansicht</strong> frei drehbar · <strong>Innenräume</strong> als frei begehbarer Echtzeit-3D-Rundgang (Blender-Cycles-Lightmaps, WASD/Pfeile, Klick-auf-Boden, Touch-Joystick &amp; begehbares Treppenhaus) sowie optionaler <strong>360°-Fotomodus</strong>. Kein Video, kein Daumenkino.
           </p>
         </div>
       </section>
@@ -367,7 +379,7 @@
           </p>
         </div>
         <div class="footer-meta">
-          <span>Release <strong>v1.1.0</strong></span>
+          <span>Release <strong>v2.0.0</strong></span>
           <span>3D-Außenansicht: Three.js</span>
           <span>360°-Innenräume: Blender Cycles · CC0 Assets: Poly Haven</span>
         </div>

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import type { UnitId } from "../data/property";
+import type { TourAreaId, UnitId } from "../data/property";
 
 interface UnitGroupRef {
   unitId: UnitId;
@@ -113,6 +113,7 @@ export class ExteriorScene {
   private lastRayTs = 0;
   private needsRender = true;
   private lastFrameTs = 0;
+  private flyAnim: { startPos: THREE.Vector3; endPos: THREE.Vector3; startTarget: THREE.Vector3; endTarget: THREE.Vector3; startTs: number; dur: number; done: () => void } | null = null;
   private pointerDownPos: { x: number; y: number } | null = null;
   private rafId = 0;
   private active = true;
@@ -1030,6 +1031,23 @@ export class ExteriorScene {
     };
   }
 
+  public flyIntoUnit(areaId: TourAreaId, onComplete: () => void) {
+    this.introActive = false;
+    const targetY = areaId === "we3" ? 8.5 : areaId === "we2" ? 5.1 : 1.75;
+    const endTarget = new THREE.Vector3(areaId === "common" ? 3.5 : 0, targetY, 1.0);
+    const endPos = new THREE.Vector3(areaId === "common" ? 6.5 : 0.8, targetY + 0.35, 8.8);
+    this.flyAnim = {
+      startPos: this.camera.position.clone(),
+      endPos,
+      startTarget: this.controls.target.clone(),
+      endTarget,
+      startTs: performance.now(),
+      dur: 340,
+      done: onComplete
+    };
+    this.needsRender = true;
+  }
+
   public resetCamera() {
     this.introActive = false;
     this.camera.position.copy(this.defaultCamPos);
@@ -1062,6 +1080,21 @@ export class ExteriorScene {
   private animate = (ts = 0) => {
     this.rafId = requestAnimationFrame(this.animate);
     if (!this.active) return;
+
+    if (this.flyAnim) {
+      const t = Math.min(1, (ts - this.flyAnim.startTs) / this.flyAnim.dur);
+      const ease = 1 - Math.pow(1 - t, 3);
+      this.camera.position.lerpVectors(this.flyAnim.startPos, this.flyAnim.endPos, ease);
+      this.controls.target.lerpVectors(this.flyAnim.startTarget, this.flyAnim.endTarget, ease);
+      this.camera.lookAt(this.controls.target);
+      this.renderer.render(this.scene, this.camera);
+      if (t >= 1) {
+        const cb = this.flyAnim.done;
+        this.flyAnim = null;
+        cb();
+      }
+      return;
+    }
 
     if (this.introActive) {
       // Gentle intro orbit capped at ~30fps so laptops & software WebGL stay silky & responsive
